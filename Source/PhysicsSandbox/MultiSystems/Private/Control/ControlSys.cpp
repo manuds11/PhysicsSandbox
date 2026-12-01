@@ -222,6 +222,8 @@ bool FControlSys::DesignLQRController(
 	FLQRDesign& OutLQRModel
 )
 {
+	FScopedTimer Timer(ControlSysTimingData.DesignLQRController);
+
 	if (
 		Dt <= 0.0
 		|| NominalU.size() != GetControlChannels().Num()
@@ -608,6 +610,8 @@ bool FControlSys::ComputeA_FR_Discrete(
 	Eigen::MatrixXd& OutA_FR
 )
 {
+	FScopedTimer Timer(ControlSysTimingData.ComputeA_FR_Discrete);
+
 	const FStateDOFIndexMap& IndexMap = FullSys.GetStateIndexMap();
 
 	const int32 SizeX_Full = static_cast<int32>(NominalX_Full.ToVector().size());
@@ -725,6 +729,8 @@ bool FControlSys::ComputeB_FR_Discrete(
 	Eigen::MatrixXd& OutB_FR
 )
 {
+	FScopedTimer Timer(ControlSysTimingData.ComputeB_FR_Discrete);
+	
 	const FStateDOFIndexMap& IndexMap = FullSys.GetStateIndexMap();
 
 	const int32 SizeX_Full = static_cast<int32>(NominalX_Full.ToVector().size());
@@ -908,6 +914,8 @@ bool FControlSys::SolveDARE(
 	FDAREResult& OutResult
 ) const
 {
+	FScopedTimer Timer(ControlSysTimingData.SolveDARE);
+
 	switch (DARESolverSelection)
 	{
 	case EDARESolver::FixedPoint:

@@ -54,8 +54,8 @@ class FScopedTimer
 {
 public:
 
-    explicit FScopedTimer(FTimingStats& InStats)
-        : Stats(InStats)
+    explicit FScopedTimer(FTimingStats& InDataStruct)
+        : Stats(InDataStruct)
         , Start(std::chrono::steady_clock::now())
     {
     }

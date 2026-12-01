@@ -3,6 +3,7 @@
 #pragma once
 
 #include "Simulation/FullSys.h"
+#include "Simulation/Timer.h"
 #include "Control/ControlSys.h"
 #include "Actors/SimuCameraController.h"
 #include "Display/Display.h"
@@ -44,6 +45,9 @@ private:
 	FMultiSysDisplay Display;
 
 	TArray<FU_ExtForce> U_ExtForces;
+
+	// Timing
+	FTimingStats RunPlantTiming;
 
 	// =========================
 	// Scenario initialization

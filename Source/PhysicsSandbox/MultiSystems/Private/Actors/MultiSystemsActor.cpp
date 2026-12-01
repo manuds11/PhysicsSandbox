@@ -223,6 +223,8 @@ void AMultiSystemsActor::RunSimFixedSteps(double FrameDeltaTime)
 
 bool AMultiSystemsActor::RunPlant(double Dt)
 {
+	FScopedTimer Timer(RunPlantTiming);
+
 	if (Dt <= 0.0)
 	{
 		return false;

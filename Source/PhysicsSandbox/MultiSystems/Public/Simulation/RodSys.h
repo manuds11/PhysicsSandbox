@@ -1,10 +1,18 @@
 #pragma once
 
-#include "CoreMinimal.h"
 #include "Simulation/FullSysTypes.h"
 #include "Simulation/SysDiagnostics.h"
+#include "Simulation/Timer.h"
+
+#include "CoreMinimal.h"
 
 class FPendulumRod;
+
+struct FRodSysTimingData
+{
+	FTimingStats RunConstraintForces;
+	FTimingStats RunConstraintCorrections;
+};
 
 class FRodSys
 {
@@ -78,6 +86,9 @@ private:
 	static constexpr int32 MaxPositionCorrectionIterations = 5;
 	static constexpr double PositionCorrectionTolerance = 1.0e-6; // m
 
+	// Timing
+	FRodSysTimingData RodSysTimingData;
+	
 	// Energy diagnostics for constraint corrections
 	FConstraintCorrectionEnergyDiagnostics CorrectionEnergyDiagnostics;
 

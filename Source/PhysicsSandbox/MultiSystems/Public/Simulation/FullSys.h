@@ -13,6 +13,12 @@
 
 class FPendulumRod;
 
+struct FFullSysTimingData
+{
+	FTimingStats Step;
+	FTimingStats EvaluateNextXState;
+};
+
 class FFullSys
 {
 public:
@@ -97,8 +103,6 @@ private:
 
 	TUniquePtr<ISysIntegrator> Integrator;
 
-	FTimingStats StepTiming;
-
 	bool bInitialized = false;
 	
 	void BuildStateIndexMap();
@@ -114,6 +118,9 @@ private:
 
 	// Debug Helpers
 	bool IsStateFinite() const;
+
+	// Timer
+	FFullSysTimingData FullSysTimingData;
 
 	// Energy Diagnostics
 	FSystemEnergyBalance EnergyBalance;

@@ -2,11 +2,19 @@
 
 #include "Simulation/SysState.h"
 #include "Simulation/FullSysTypes.h"
+#include "Simulation/Timer.h"
 
 #include "ThirdParty/EigenIncludes.h"
 
 class FFullSys;
 
+struct FControlSysTimingData
+{
+	FTimingStats DesignLQRController;
+	FTimingStats ComputeA_FR_Discrete;
+	FTimingStats ComputeB_FR_Discrete;
+	FTimingStats SolveDARE;
+};
 
 // =============================================================================
 // Control channel definitions
@@ -243,7 +251,9 @@ private:
 	FLQRDesign ActiveLQRModel;
 
 	bool bControlAllocationBuilt = false;
-
+	
+	// Timing
+	mutable FControlSysTimingData ControlSysTimingData;
 
 	// =========================================================================
 	// Control Allocation

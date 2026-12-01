@@ -58,6 +58,8 @@ bool FRodSys::RunConstraintForces(
 	TArray<FBody>& Bodies
 )
 {
+	FScopedTimer Timer(RodSysTimingData.RunConstraintForces);
+	
 	ForcesSysUpdate(
 		Bodies
 	);
@@ -84,6 +86,8 @@ bool FRodSys::RunConstraintCorrections(
 	bool bRecordEnergyDiagnostics
 )
 {
+	FScopedTimer Timer(RodSysTimingData.RunConstraintCorrections);
+
 	if (bRecordEnergyDiagnostics)
 	{
 		CorrectionEnergyDiagnostics.InitialVelocityProjection = FDeltaEnergy{};

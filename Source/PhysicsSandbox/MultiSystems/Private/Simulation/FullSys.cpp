@@ -302,6 +302,8 @@ bool FFullSys::EvaluateNextXState(
 	bool bRecordEnergyDiagnostics
 )
 {
+	FScopedTimer Timer(FullSysTimingData.EvaluateNextXState);
+
 	check(bInitialized);
 	checkf(FMath::IsFinite(Dt) && Dt > 0.0, TEXT("Simulation Dt must be finite and positive."));
 
@@ -370,7 +372,7 @@ bool FFullSys::Step(
 	FSysState& OutputXNext_Full
 )
 {
-	FScopedTimer Timer(StepTiming);
+	FScopedTimer Timer(FullSysTimingData.Step);
 
 	check(bInitialized);
 	checkf(FMath::IsFinite(Dt) && Dt > 0.0, TEXT("Simulation Dt must be finite and positive."));
