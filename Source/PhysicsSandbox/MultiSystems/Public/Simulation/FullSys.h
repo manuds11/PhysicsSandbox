@@ -3,6 +3,7 @@
 #include "Simulation/FullSysTypes.h"
 #include "Simulation/SysState.h"
 #include "Simulation/SysDiagnostics.h"
+#include "Simulation/Timer.h"
 
 #include "Simulation/SysIntegrator.h"
 #include "Simulation/SubSys.h"
@@ -91,11 +92,12 @@ private:
 
 	TArray<FBody> Bodies;
 	FStateDOFIndexMap StateIndexMap;
-
 	
 	TArray<TUniquePtr<ISysElement>> Elements;
 
 	TUniquePtr<ISysIntegrator> Integrator;
+
+	FTimingStats StepTiming;
 
 	bool bInitialized = false;
 	

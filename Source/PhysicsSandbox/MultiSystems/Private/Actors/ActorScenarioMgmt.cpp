@@ -36,6 +36,8 @@ bool AMultiSystemsActor::InitializeSystem(
 
 	// Physical initialization
 	// ------------------------
+	const FSysState X_Initial_Full = TSystem::BuildStatePreset(InitialStatePreset);
+	FullSys.SetXState2Bodies(X_Initial_Full);
 
 	FullSys.Initialize();
 	ConfigureSimulation();
@@ -50,16 +52,6 @@ bool AMultiSystemsActor::InitializeSystem(
 		return false;
 	}
 
-
-	// Initial state
-	// ------------------------
-
-	const FSysState X_Initial_Full = TSystem::BuildStatePreset(InitialStatePreset);
-
-	FullSys.SetXState2Bodies(X_Initial_Full);
-	FullSys.SyncRodStates();
-
-
 	// Controller initialization
 	// ------------------------
 
@@ -70,9 +62,7 @@ bool AMultiSystemsActor::InitializeSystem(
 	}
 
 	const FSysState X_Reference_Full = TSystem::BuildStatePreset(ReferenceStatePreset);
-
 	const Eigen::VectorXd U_Reference = Eigen::VectorXd::Zero(ControlSys.GetNumControlChannels());
-
 	ControlSys.SetReference(X_Reference_Full, U_Reference);
 
 	if (!ControlSys.InitializeLQRController(

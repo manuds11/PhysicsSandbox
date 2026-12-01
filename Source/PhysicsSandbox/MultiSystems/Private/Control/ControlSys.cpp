@@ -286,7 +286,7 @@ bool FControlSys::DesignLQRController(
 	// -------------------------------------------------------------------------
 
 	constexpr double LinearizationEpsilonX = 1.0e-5;
-	constexpr double LinearizationEpsilonU = 1.0e-5;
+	constexpr double LinearizationEpsilonU = 1.0e-3;
 
 	Eigen::MatrixXd A_FR_Discrete;
 	Eigen::MatrixXd B_FR_Discrete;

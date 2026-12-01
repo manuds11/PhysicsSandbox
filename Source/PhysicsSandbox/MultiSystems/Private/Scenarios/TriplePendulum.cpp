@@ -1,4 +1,4 @@
-#include "Scenario/TriplePendulum.h"
+#include "Scenarios/TriplePendulum.h"
 
 #include "Simulation/FullSys.h"
 #include "Control/ControlSys.h"

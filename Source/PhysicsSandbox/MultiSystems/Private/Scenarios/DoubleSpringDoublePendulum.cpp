@@ -1,4 +1,4 @@
-#include "Scenario/DoubleSpringDoublePendulum.h"
+#include "Scenarios/DoubleSpringDoublePendulum.h"
 
 #include "Simulation/FullSys.h"
 #include "Control/ControlSys.h"

@@ -24,7 +24,7 @@ void FFullSys::Initialize()
 	RodSys.ResetEnergyDiagnostics();
 
 	RodSys.BuildEmptyStructure(Elements);
-	RodSys.InitializeRodStates(Bodies);
+	SyncRodStates();
 
 	BuildStateIndexMap();
 
@@ -370,6 +370,8 @@ bool FFullSys::Step(
 	FSysState& OutputXNext_Full
 )
 {
+	FScopedTimer Timer(StepTiming);
+
 	check(bInitialized);
 	checkf(FMath::IsFinite(Dt) && Dt > 0.0, TEXT("Simulation Dt must be finite and positive."));
 
