@@ -12,13 +12,6 @@
 #include "GameFramework/Actor.h"
 #include "MultiSystemsActor.generated.h"
 
-UENUM(BlueprintType)
-enum class EIntegratorType : uint8
-{
-	ExplicitEuler,
-	SemiImplicitEuler
-};
-
 class ASimuCameraController;
 enum class EScenarioPreset : uint8;
 
@@ -76,9 +69,6 @@ private:
 	// =========================
 	// Simulation options
 	// =========================
-	UPROPERTY(EditAnywhere, Category = "Simulation")
-	EIntegratorType IntegratorType =
-		EIntegratorType::SemiImplicitEuler;
 
 	UPROPERTY(EditAnywhere, Category = "Simulation")
 	bool bIsSimulationRunning = false;
@@ -121,10 +111,7 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Visualization|Control")
 	double ControlForceArrowMaxLength = 250.0; // cm
 
-	void ConfigureSimulation();
-	void ConfigureIntegrator();
-	void ToggleSimulation();
-	
+	void StartStopSimulation();
 
 	void RunSimFixedSteps(double FrameDeltaTime);
 	bool RunPlant(double Dt);

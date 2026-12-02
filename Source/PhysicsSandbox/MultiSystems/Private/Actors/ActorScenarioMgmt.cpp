@@ -38,10 +38,7 @@ bool AMultiSystemsActor::InitializeSystem(
 	// ------------------------
 	const FSysState X_Initial_Full = TSystem::BuildStatePreset(InitialStatePreset);
 	FullSys.SetXState2Bodies(X_Initial_Full);
-
 	FullSys.Initialize();
-	ConfigureSimulation();
-
 
 	// Control allocation
 	// ------------------------

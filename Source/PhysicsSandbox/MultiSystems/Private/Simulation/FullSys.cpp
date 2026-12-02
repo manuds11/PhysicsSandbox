@@ -4,15 +4,6 @@
 #include "Math/DenseLinearSolver.h"
 
 // -----------------------------------------------------------------------------
-// Construction
-// -----------------------------------------------------------------------------
-
-FFullSys::FFullSys()
-	: Integrator(MakeUnique<FExplicitEulerSysIntegrator>())
-{
-}
-
-// -----------------------------------------------------------------------------
 // Public API
 // -----------------------------------------------------------------------------
 
@@ -75,13 +66,6 @@ FSubSys& FFullSys::CreateSubSys(FName Name)
 	const int32 SubSysIndex = SubSystems.Add(NewSubSys);
 
 	return SubSystems[SubSysIndex];
-}
-
-void FFullSys::SetIntegrator(TUniquePtr<ISysIntegrator> InIntegrator)
-{
-	check(InIntegrator);
-
-	Integrator = MoveTemp(InIntegrator);
 }
 
 // -----------------------------------------------------------------------------

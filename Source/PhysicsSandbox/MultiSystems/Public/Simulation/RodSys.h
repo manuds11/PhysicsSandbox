@@ -49,11 +49,6 @@ public:
 		return LambdaVector;
 	}
 
-	bool bEnableVelocityCorrection1 = true;
-	bool bEnablePositionCorrection = true;
-	bool bEnableVelocityCorrection2 = true;
-
-
 	void ResetEnergyDiagnostics()	{ CorrectionEnergyDiagnostics = {}; }
 	const FConstraintCorrectionEnergyDiagnostics& GetCorrectionEnergyDiagnostics() const
 	{
@@ -61,6 +56,12 @@ public:
 	}
 
 private:
+
+	// Corrections configuration
+	// -------------------------------------------------------------------------
+	bool bEnableVelocityCorrection1 = true;
+	bool bEnablePositionCorrection = true;
+	bool bEnableVelocityCorrection2 = true;
 
 	// -------------------------------------------------------------------------
 	// MultiRod System

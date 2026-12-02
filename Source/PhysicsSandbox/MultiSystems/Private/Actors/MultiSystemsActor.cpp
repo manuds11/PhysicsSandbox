@@ -71,7 +71,7 @@ void AMultiSystemsActor::BeginPlay()
 			EKeys::SpaceBar,
 			IE_Pressed,
 			this,
-			&AMultiSystemsActor::ToggleSimulation
+			&AMultiSystemsActor::StartStopSimulation
 		);
 	}
 
@@ -90,19 +90,7 @@ void AMultiSystemsActor::BeginPlay()
 	);
 }
 
-// Scenario initialization and its helpers
-// -----------------------------------------------------------------------------
-
-void AMultiSystemsActor::ConfigureSimulation()
-{
-	ConfigureIntegrator();
-
-	FullSys.SetVelocityCorrection1Enabled(true);
-	FullSys.SetPositionCorrectionsEnabled(true);
-	FullSys.SetVelocityCorrection2Enabled(true);
-}
-
-void AMultiSystemsActor::ToggleSimulation()
+void AMultiSystemsActor::StartStopSimulation()
 {
 	bIsSimulationRunning = !bIsSimulationRunning;
 
@@ -119,28 +107,6 @@ void AMultiSystemsActor::ToggleSimulation()
 			FlushCsvLog();
 		}
 	}*/
-}
-
-void AMultiSystemsActor::ConfigureIntegrator()
-{
-	switch (IntegratorType)
-	{
-	case EIntegratorType::ExplicitEuler:
-		FullSys.SetIntegrator(
-			MakeUnique<FExplicitEulerSysIntegrator>()
-		);
-		break;
-
-	case EIntegratorType::SemiImplicitEuler:
-		FullSys.SetIntegrator(
-			MakeUnique<FSemiImplicitEulerSysIntegrator>()
-		);
-		break;
-
-	default:
-		checkNoEntry();
-		break;
-	}
 }
 
 // -----------------------------------------------------------------------------

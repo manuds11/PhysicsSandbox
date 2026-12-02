@@ -22,7 +22,7 @@ struct FFullSysTimingData
 class FFullSys
 {
 public:
-	FFullSys();
+	FFullSys() = default;
 	void Initialize();
 
 	FSubSys& CreateSubSys(FName Name);
@@ -30,11 +30,6 @@ public:
 
 	int32 AddBody(const FBody& Body);
 	int32 AddElement(TUniquePtr<ISysElement> Element);
-
-	void SetIntegrator(TUniquePtr<ISysIntegrator> InIntegrator);
-	void SetVelocityCorrection1Enabled(bool bEnabled) { RodSys.bEnableVelocityCorrection1 = bEnabled; }
-	void SetPositionCorrectionsEnabled(bool bEnabled) { RodSys.bEnablePositionCorrection = bEnabled; }
-	void SetVelocityCorrection2Enabled(bool bEnabled) { RodSys.bEnableVelocityCorrection2 = bEnabled; }
 
 	bool EvaluateXDot(
 		const FSysState& InputX_Full,
@@ -101,7 +96,7 @@ private:
 	
 	TArray<TUniquePtr<ISysElement>> Elements;
 
-	TUniquePtr<ISysIntegrator> Integrator;
+	TUniquePtr<ISysIntegrator> Integrator = MakeUnique<FSemiImplicitEulerSysIntegrator>();
 
 	bool bInitialized = false;
 	
