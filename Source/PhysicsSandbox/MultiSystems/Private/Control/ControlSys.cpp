@@ -490,6 +490,8 @@ bool FControlSys::AnalyzeControllability(
 	FControllabilityResult& OutResult
 ) const
 {
+	FScopedTimer Timer(ControlSysTimingData.AnalyzeControllability);
+
 	OutResult = FControllabilityResult{};
 
 	const int32 StateDimension = static_cast<int32>(A.rows());
@@ -782,6 +784,8 @@ bool FControlSys::BuildKernelBasis_FR(
 	Eigen::MatrixXd& OutT_kerToFR
 ) const
 {
+	FScopedTimer Timer(ControlSysTimingData.BuildKernelBasis_FR);
+
 	if (
 		H_X_FR.rows() <= 0
 		|| H_X_FR.cols() <= 0
@@ -828,6 +832,8 @@ bool FControlSys::BuildJandJDot_FR(
 	Eigen::MatrixXd& OutJDot_FR
 ) const
 {
+	FScopedTimer Timer(ControlSysTimingData.BuildJandJDot_FR);
+
 	const TArray<FPendulumRod*>& Rods = FullSys.GetRodSystemArray();
 	const FStateDOFIndexMap& IndexMap = FullSys.GetStateIndexMap();
 

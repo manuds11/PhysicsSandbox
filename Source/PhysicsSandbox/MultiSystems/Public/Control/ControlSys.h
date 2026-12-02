@@ -11,8 +11,14 @@ class FFullSys;
 struct FControlSysTimingData
 {
 	FTimingStats DesignLQRController;
+
+	FTimingStats BuildJandJDot_FR;
+	FTimingStats BuildKernelBasis_FR;
+
 	FTimingStats ComputeA_FR_Discrete;
 	FTimingStats ComputeB_FR_Discrete;
+
+	FTimingStats AnalyzeControllability;
 	FTimingStats SolveDARE;
 };
 
