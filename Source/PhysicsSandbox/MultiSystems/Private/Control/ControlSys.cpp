@@ -135,14 +135,14 @@ bool FControlSys::BuildControlAllocationG_FRMatrix(
 // Control State
 // -----------------------------------------------------------------------------
 
-void FControlSys::SetReference(
-	const FSysState& InX_Reference_Full,
+void FControlSys::SetControlTarget(
+	const FSysState& InX_Target_Full,
 	const Eigen::VectorXd& InU_Reference
 )
 {
 	check(InU_Reference.size() == ControlChannels.Num());
 
-	X_Reference_Full = InX_Reference_Full;
+	X_Target_Full = InX_Target_Full;
 	U_Reference = InU_Reference;
 	U_Control = U_Reference;
 }
@@ -155,7 +155,7 @@ bool FControlSys::InitializeLQRController(
 {
 	FLQRDesign NewLQRModel;
 
-	if (!DesignLQRController(FullSys, Dt, X_Reference_Full, U_Reference, U_ExtForces, NewLQRModel))
+	if (!DesignLQRController(FullSys, Dt, X_Target_Full, U_Reference, U_ExtForces, NewLQRModel))
 	{
 		return false;
 	}
@@ -206,7 +206,7 @@ bool FControlSys::BuildDeltaX_FullFromZ_ker(
 bool FControlSys::DesignLQRController(
 	FFullSys& FullSys,
 	double Dt,
-	const FSysState& LinealizatonX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& LinealizationU_Control,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	FLQRDesign& OutLQRModel
@@ -226,14 +226,14 @@ bool FControlSys::DesignLQRController(
 	FLQRDesign NewLQRModel;
 
 	NewLQRModel.Dt = Dt;
-	NewLQRModel.LinealizatonX_Full = LinealizatonX_Full;
+	NewLQRModel.LinearizationX_Full = LinearizationX_Full;
 	NewLQRModel.LinealizationU_Control = LinealizationU_Control;
 
 	const FSysState FullSysX_BeforeDesign = FullSys.BodiesToFullStateStruct();
 	// Set FullSys to the nominal state used for the LQR design.
 	// This guarantees that J, JDot, H and T are evaluated
 	// at the same operating point as A and B.
-	FullSys.SetXState2Bodies(LinealizatonX_Full);
+	FullSys.SetXState2Bodies(LinearizationX_Full);
 	FullSys.SyncRodStates();
 
 
@@ -287,7 +287,7 @@ bool FControlSys::DesignLQRController(
 	if (!ComputeAffine_cFR_Discrete(
 		FullSys,
 		Dt,
-		LinealizatonX_Full,
+		LinearizationX_Full,
 		LinealizationU_Control,
 		NominalU_ExtForces,
 		Affine_cFR_Discrete
@@ -301,7 +301,7 @@ bool FControlSys::DesignLQRController(
 	if (!ComputeA_FR_Discrete(
 		FullSys,
 		Dt,
-		LinealizatonX_Full,
+		LinearizationX_Full,
 		Tau_Nominal_FR,
 		NominalU_ExtForces,
 		LinearizationEpsilonX,
@@ -316,7 +316,7 @@ bool FControlSys::DesignLQRController(
 	if (!ComputeB_FR_Discrete(
 		FullSys,
 		Dt,
-		LinealizatonX_Full,
+		LinearizationX_Full,
 		LinealizationU_Control,
 		NominalU_ExtForces,
 		LinearizationEpsilonU,
@@ -428,7 +428,7 @@ Eigen::VectorXd FControlSys::ComputeUControl(
 		return U_Control;
 	}
 
-	const Eigen::VectorXd DeltaX_Full = X_Full.ToVector() - X_Reference_Full.ToVector();
+	const Eigen::VectorXd DeltaX_Full = X_Full.ToVector() - X_Target_Full.ToVector();
 	const Eigen::VectorXd DeltaX_FR = IndexMap.ExtractX_FR(DeltaX_Full);
 
 	const Eigen::VectorXd DeltaZ_ker = ActiveLQRModel.T_kerToFR.transpose() * DeltaX_FR;
@@ -544,7 +544,7 @@ bool FControlSys::AnalyzeControllability(
 
 bool FControlSys::ComputeA_FR_Continuous(	// FR = Free-Redundant
 	FFullSys& FullSys,
-	const FSysState& LinealizatonX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& NominalTau_FR,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	double Epsilon,
@@ -553,7 +553,7 @@ bool FControlSys::ComputeA_FR_Continuous(	// FR = Free-Redundant
 {
 	const FStateDOFIndexMap& IndexMap = FullSys.GetStateIndexMap();
 
-	const int32 SizeX_Full = static_cast<int32>(LinealizatonX_Full.ToVector().size());
+	const int32 SizeX_Full = static_cast<int32>(LinearizationX_Full.ToVector().size());
 	const int32 SizeX_FR = IndexMap.X_FRToFullIndices.Num();
 
 	check(Epsilon > 0.0);
@@ -568,7 +568,7 @@ bool FControlSys::ComputeA_FR_Continuous(	// FR = Free-Redundant
 
 		if (!ComputeA_FullColumn_Continuous(
 			FullSys,
-			LinealizatonX_Full,
+			LinearizationX_Full,
 			NominalTau_FR,
 			NominalU_ExtForces,
 			PerturbationIndexX_Full,
@@ -595,7 +595,7 @@ bool FControlSys::ComputeA_FR_Continuous(	// FR = Free-Redundant
 bool FControlSys::ComputeA_FR_Discrete(
 	FFullSys& FullSys,
 	double Dt,
-	const FSysState& LinealizatonX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& NominalTau_FR,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	double Epsilon,
@@ -606,7 +606,7 @@ bool FControlSys::ComputeA_FR_Discrete(
 
 	const FStateDOFIndexMap& IndexMap = FullSys.GetStateIndexMap();
 
-	const int32 SizeX_Full = static_cast<int32>(LinealizatonX_Full.ToVector().size());
+	const int32 SizeX_Full = static_cast<int32>(LinearizationX_Full.ToVector().size());
 	const int32 SizeX_FR = IndexMap.X_FRToFullIndices.Num();
 
 	check(Dt > 0.0);
@@ -623,7 +623,7 @@ bool FControlSys::ComputeA_FR_Discrete(
 		if (!ComputeA_FullColumn_Discrete(
 			FullSys,
 			Dt,
-			LinealizatonX_Full,
+			LinearizationX_Full,
 			NominalTau_FR,
 			NominalU_ExtForces,
 			PerturbationIndexX_Full,
@@ -648,7 +648,7 @@ bool FControlSys::ComputeA_FR_Discrete(
 
 bool FControlSys::ComputeB_FR_Continuous(
 	FFullSys& FullSys,
-	const FSysState& LinealizatonX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& LinealizationU_Control,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	double EpsilonU,
@@ -667,7 +667,7 @@ bool FControlSys::ComputeB_FR_Continuous(
 	const FStateDOFIndexMap& IndexMap = FullSys.GetStateIndexMap();
 
 	const int32 SizeX_Full =
-		static_cast<int32>(LinealizatonX_Full.ToVector().size());
+		static_cast<int32>(LinearizationX_Full.ToVector().size());
 
 	const int32 SizeX_FR =
 		IndexMap.X_FRToFullIndices.Num();
@@ -682,7 +682,7 @@ bool FControlSys::ComputeB_FR_Continuous(
 
 		if (!ComputeB_FullColumn_Continuous(
 			FullSys,
-			LinealizatonX_Full,
+			LinearizationX_Full,
 			LinealizationU_Control,
 			NominalU_ExtForces,
 			ColumnB_FR,
@@ -714,7 +714,7 @@ bool FControlSys::ComputeB_FR_Continuous(
 bool FControlSys::ComputeB_FR_Discrete(
 	FFullSys& FullSys,
 	double Dt,
-	const FSysState& LinealizatonX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& LinealizationU_Control,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	double EpsilonU,
@@ -725,7 +725,7 @@ bool FControlSys::ComputeB_FR_Discrete(
 	
 	const FStateDOFIndexMap& IndexMap = FullSys.GetStateIndexMap();
 
-	const int32 SizeX_Full = static_cast<int32>(LinealizatonX_Full.ToVector().size());
+	const int32 SizeX_Full = static_cast<int32>(LinearizationX_Full.ToVector().size());
 	const int32 SizeX_FR = IndexMap.X_FRToFullIndices.Num();
 	const int32 NumControlChannels = GetControlChannels().Num();
 
@@ -742,7 +742,7 @@ bool FControlSys::ComputeB_FR_Discrete(
 		if (!ComputeB_FullColumn_Discrete(
 			FullSys,
 			Dt,
-			LinealizatonX_Full,
+			LinearizationX_Full,
 			LinealizationU_Control,
 			NominalU_ExtForces,
 			ColumnB_FR,
@@ -1180,7 +1180,7 @@ bool FControlSys::ComputeLQRGain(
 
 bool FControlSys::ComputeA_FullColumn_Continuous(
 	FFullSys& FullSys,
-	const FSysState& LinealizatonX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& NominalTau_FR,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	int32 PerturbationIndexX,
@@ -1188,7 +1188,7 @@ bool FControlSys::ComputeA_FullColumn_Continuous(
 	Eigen::VectorXd& OutA_iColumn
 )
 {
-	const Eigen::VectorXd NominalXVector_Full = LinealizatonX_Full.ToVector();
+	const Eigen::VectorXd NominalXVector_Full = LinearizationX_Full.ToVector();
 
 	const int32 NumStates = static_cast<int32>(NominalXVector_Full.size());
 
@@ -1228,7 +1228,7 @@ bool FControlSys::ComputeA_FullColumn_Continuous(
 bool FControlSys::ComputeA_FullColumn_Discrete(
 	FFullSys& FullSys,
 	double Dt,
-	const FSysState& LinealizatonX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& NominalTau_FR,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	int32 PerturbationIndexX,
@@ -1236,7 +1236,7 @@ bool FControlSys::ComputeA_FullColumn_Discrete(
 	Eigen::VectorXd& OutA_iColumn
 )
 {
-	const Eigen::VectorXd NominalXVector_Full = LinealizatonX_Full.ToVector();
+	const Eigen::VectorXd NominalXVector_Full = LinearizationX_Full.ToVector();
 
 	const int32 NumStates = static_cast<int32>(NominalXVector_Full.size());
 
@@ -1289,7 +1289,7 @@ bool FControlSys::ComputeA_FullColumn_Discrete(
 bool FControlSys::ComputeAffine_cFR_Discrete(
 	FFullSys& FullSys,
 	double Dt,
-	const FSysState& NominalX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& NominalU_Control,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	Eigen::VectorXd& OutAffine_cFR
@@ -1307,7 +1307,7 @@ bool FControlSys::ComputeAffine_cFR_Discrete(
 
 	const bool bSuccess = FullSys.EvaluateNextXState(
 		Dt,
-		NominalX_Full,
+		LinearizationX_Full,
 		NominalTau_FR,
 		NominalU_ExtForces,
 		XNext_Full
@@ -1322,7 +1322,7 @@ bool FControlSys::ComputeAffine_cFR_Discrete(
 	}
 
 	const Eigen::VectorXd Affine_cFull =
-		XNext_Full.ToVector() - NominalX_Full.ToVector();
+		XNext_Full.ToVector() - LinearizationX_Full.ToVector();
 
 	OutAffine_cFR =
 		FullSys.GetStateIndexMap().ExtractX_FR(Affine_cFull);
@@ -1332,7 +1332,7 @@ bool FControlSys::ComputeAffine_cFR_Discrete(
 
 bool FControlSys::ComputeB_FullColumn_Continuous(
 	FFullSys& FullSys,
-	const FSysState& LinealizatonX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& LinealizationU_Control,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	int32 PerturbationIndexU,
@@ -1368,7 +1368,7 @@ bool FControlSys::ComputeB_FullColumn_Continuous(
 	FSysStateDerivative XDotMinus_Full;
 
 	if (!FullSys.EvaluateXDot(
-		LinealizatonX_Full,
+		LinearizationX_Full,
 		TauPlus_FR,
 		NominalU_ExtForces,
 		XDotPlus_Full
@@ -1378,7 +1378,7 @@ bool FControlSys::ComputeB_FullColumn_Continuous(
 	}
 
 	if (!FullSys.EvaluateXDot(
-		LinealizatonX_Full,
+		LinearizationX_Full,
 		TauMinus_FR,
 		NominalU_ExtForces,
 		XDotMinus_Full
@@ -1405,7 +1405,7 @@ bool FControlSys::ComputeB_FullColumn_Continuous(
 bool FControlSys::ComputeB_FullColumn_Discrete(
 	FFullSys& FullSys,
 	double Dt,
-	const FSysState& LinealizatonX_Full,
+	const FSysState& LinearizationX_Full,
 	const Eigen::VectorXd& LinealizationU_Control,
 	const TArray<FU_ExtForce>& NominalU_ExtForces,
 	int32 PerturbationIndexU,
@@ -1435,7 +1435,7 @@ bool FControlSys::ComputeB_FullColumn_Discrete(
 
 	if (!FullSys.EvaluateNextXState(
 		Dt,
-		LinealizatonX_Full,
+		LinearizationX_Full,
 		TauPlus_FR,
 		NominalU_ExtForces,
 		XNextPlus_Full
@@ -1446,7 +1446,7 @@ bool FControlSys::ComputeB_FullColumn_Discrete(
 
 	if (!FullSys.EvaluateNextXState(
 		Dt,
-		LinealizatonX_Full,
+		LinearizationX_Full,
 		TauMinus_FR,
 		NominalU_ExtForces,
 		XNextMinus_Full

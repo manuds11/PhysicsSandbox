@@ -58,9 +58,9 @@ bool AMultiSystemsActor::InitializeSystem(
 		return true;
 	}
 
-	const FSysState X_Reference_Full = TSystem::BuildStatePreset(ReferenceStatePreset);
+	const FSysState X_Target_Full = TSystem::BuildStatePreset(ReferenceStatePreset);
 	const Eigen::VectorXd U_Reference = Eigen::VectorXd::Zero(ControlSys.GetNumControlChannels());
-	ControlSys.SetReference(X_Reference_Full, U_Reference);
+	ControlSys.SetControlTarget(X_Target_Full, U_Reference);
 
 	if (!ControlSys.InitializeLQRController(
 		FullSys,
