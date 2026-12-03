@@ -95,8 +95,8 @@ struct FLQRDesign
 {
 	double Dt = 0.0;
 
-	FSysState NominalX_Full;
-	Eigen::VectorXd NominalU;
+	FSysState LinealizatonX_Full;
+	Eigen::VectorXd LinealizationU_Control;
 
 	Eigen::MatrixXd T_kerToFR;
 
@@ -274,8 +274,8 @@ private:
 	bool DesignLQRController(
 		FFullSys& FullSys,
 		double Dt,
-		const FSysState& NominalX_Full,
-		const Eigen::VectorXd& NominalU,
+		const FSysState& LinealizatonX_Full,
+		const Eigen::VectorXd& LinealizationU_Control,
 		const TArray<FU_ExtForce>& NominalU_ExtForces,
 		FLQRDesign& OutLQRModel
 	);
@@ -287,7 +287,7 @@ private:
 
 	bool ComputeA_FR_Continuous(
 		FFullSys& FullSys,
-		const FSysState& NominalX_Full,
+		const FSysState& LinealizatonX_Full,
 		const Eigen::VectorXd& NominalTau_FR,
 		const TArray<FU_ExtForce>& NominalU_ExtForces,
 		double Epsilon,
@@ -297,7 +297,7 @@ private:
 	bool ComputeA_FR_Discrete(
 		FFullSys& FullSys,
 		double Dt,
-		const FSysState& NominalX_Full,
+		const FSysState& LinealizatonX_Full,
 		const Eigen::VectorXd& NominalTau_FR,
 		const TArray<FU_ExtForce>& NominalU_ExtForces,
 		double Epsilon,
@@ -307,7 +307,7 @@ private:
 	bool ComputeAffine_cFR_Discrete(
 		FFullSys& FullSys,
 		double Dt,
-		const FSysState& NominalX_Full,
+		const FSysState& LinealizatonX_Full,
 		const Eigen::VectorXd& NominalU_Control,
 		const TArray<FU_ExtForce>& NominalU_ExtForces,
 		Eigen::VectorXd& OutAffine_cFR
@@ -315,8 +315,8 @@ private:
 
 	bool ComputeB_FR_Continuous(
 		FFullSys& FullSys,
-		const FSysState& NominalX_Full,
-		const Eigen::VectorXd& NominalU_Control,
+		const FSysState& LinealizatonX_Full,
+		const Eigen::VectorXd& LinealizationU_Control,
 		const TArray<FU_ExtForce>& NominalU_ExtForces,
 		double EpsilonU,
 		Eigen::MatrixXd& OutB_FR
@@ -326,7 +326,7 @@ private:
 		FFullSys& FullSys,
 		double Dt,
 		const FSysState& NominalX_Full,
-		const Eigen::VectorXd& NominalU_Control,
+		const Eigen::VectorXd& LinealizationU_Control,
 		const TArray<FU_ExtForce>& NominalU_ExtForces,
 		double EpsilonU,
 		Eigen::MatrixXd& OutB_FR
@@ -361,7 +361,7 @@ private:
 	bool ComputeB_FullColumn_Continuous(
 		FFullSys& FullSys,
 		const FSysState& NominalX_Full,
-		const Eigen::VectorXd& NominalU_Control,
+		const Eigen::VectorXd& LinealizationU_Control,
 		const TArray<FU_ExtForce>& NominalU_ExtForces,
 		int32 PerturbationIndexU,
 		double EpsilonU,
@@ -372,7 +372,7 @@ private:
 		FFullSys& FullSys,
 		double Dt,
 		const FSysState& NominalX_Full,
-		const Eigen::VectorXd& NominalU_Control,
+		const Eigen::VectorXd& LinealizationU_Control,
 		const TArray<FU_ExtForce>& NominalU_ExtForces,
 		int32 PerturbationIndexU,
 		double EpsilonU,

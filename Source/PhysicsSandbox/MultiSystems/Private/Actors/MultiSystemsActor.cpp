@@ -199,8 +199,8 @@ bool AMultiSystemsActor::RunPlant(double Dt)
 	const FSysState X_k = FullSys.BodiesToFullStateStruct();
 	const Eigen::VectorXd U_Control = ControlSys.ComputeUControl(X_k, FullSys.GetStateIndexMap());
 	const Eigen::VectorXd Tau_FR = ControlSys.ComputeTau_FR(U_Control);
+	
 	FSysState X_kPlus1;
-
 	return FullSys.Step(Dt, X_k, Tau_FR, U_ExtForces, X_kPlus1);
 }
 
