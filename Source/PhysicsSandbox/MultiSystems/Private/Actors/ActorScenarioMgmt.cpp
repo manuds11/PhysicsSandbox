@@ -17,7 +17,7 @@ bool AMultiSystemsActor::InitializeSystem(
 	typename TSystem::EGeometryPreset GeometryPreset,
 	typename TSystem::EActuationPreset ActuationPreset,
 	typename TSystem::EStatePreset InitialStatePreset,
-	typename TSystem::EStatePreset ReferenceStatePreset		// Ignored if no actuation is configured
+	typename TSystem::EStatePreset TargetStatePreset		// Ignored if no actuation is configured
 )
 {
 	// System construction
@@ -58,9 +58,9 @@ bool AMultiSystemsActor::InitializeSystem(
 		return true;
 	}
 
-	const FSysState X_Target_Full = TSystem::BuildStatePreset(ReferenceStatePreset);
-	const Eigen::VectorXd U_Reference = Eigen::VectorXd::Zero(ControlSys.GetNumControlChannels());
-	ControlSys.SetControlTarget(X_Target_Full, U_Reference);
+	const FSysState X_Target_Full = TSystem::BuildStatePreset(TargetStatePreset);
+	const Eigen::VectorXd UTarget = Eigen::VectorXd::Zero(ControlSys.GetNumControlChannels());
+	ControlSys.SetControlTarget(X_Target_Full, UTarget);
 
 	if (!ControlSys.InitializeLQRController(
 		FullSys,

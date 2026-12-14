@@ -53,7 +53,7 @@ private:
 		typename TSystem::EGeometryPreset GeometryPreset,
 		typename TSystem::EActuationPreset ActuationPreset,
 		typename TSystem::EStatePreset InitialStatePreset,
-		typename TSystem::EStatePreset ReferenceStatePreset
+		typename TSystem::EStatePreset TargetStatePreset
 	);
 
 	// =========================
