@@ -1,5 +1,10 @@
 #include "Control/AsyncControlDesigner.h"
 
+FAsyncControlDesigner::~FAsyncControlDesigner()
+{
+    Shutdown();
+}
+
 bool FAsyncControlDesigner::Initialize(EScenarioPreset ScenarioPreset)
 {
     return ScenarioBuilder::InitializeScenario(
@@ -47,6 +52,8 @@ bool FAsyncControlDesigner::LaunchLQRDesign(
 
 bool FAsyncControlDesigner::TryGetResult(FLQRDesignResult& OutLqrResult)
 {
+    FScopedTimer Timer(AsyncControlDesignerTimingData.TryGetResult);
+
     if (!LQRDesignTask.IsValid() || !LQRDesignTask.IsCompleted())
     {
         return false;

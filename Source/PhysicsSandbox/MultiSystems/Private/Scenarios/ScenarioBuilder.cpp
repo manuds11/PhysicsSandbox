@@ -1,5 +1,6 @@
 #include "Scenarios/ScenarioBuilder.h"
-#include "Actors/MultiSystemsActor.h"
+#include "Simulation/FullSys.h"
+#include "Control/ControlSys.h"
 
 #include "Scenarios/TriplePendulum.h"
 #include "Scenarios/TriplePendulumWithTirants.h"
@@ -79,6 +80,22 @@ bool ScenarioBuilder::InitializeScenario(
     EScenarioPreset Preset
 )
 {
+    // Alternative: custom system configuration
+    // ------------------------
+
+    /*
+    using FScenarioSystem = FTriplePendulumWithTirants;
+
+    return InitializeSystem<FScenarioSystem>(
+        FullSys,
+        ControlSys,
+        FScenarioSystem::EGeometryPreset::SlidingBase,
+        FScenarioSystem::EActuationPreset::NoActuation,
+        FScenarioSystem::EStatePreset::StrongRight,
+        FScenarioSystem::EStatePreset::VerticalEquilibrium
+    );
+    */
+
     switch (Preset)
     {
 

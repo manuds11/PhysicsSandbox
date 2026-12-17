@@ -3,11 +3,14 @@
 #include "Simulation/FullSys.h"
 #include "Control/ControlSys.h"
 #include "Scenarios/ScenarioBuilder.h"
+
 #include "Tasks/Task.h"
+#include "Simulation/Timer.h"
 
 struct FAsyncControlDesignerTimingData
 {
     FTimingStats LaunchLQRDesign;
+    FTimingStats TryGetResult;
 };
 
 struct FLQRDesignResult
@@ -20,6 +23,8 @@ struct FLQRDesignResult
 class FAsyncControlDesigner
 {
 public:
+
+    ~FAsyncControlDesigner();
 
     bool Initialize(EScenarioPreset ScenarioPreset);
 

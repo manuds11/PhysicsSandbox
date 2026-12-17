@@ -33,33 +33,7 @@ void AMultiSystemsActor::BeginPlay()
 	// ------------------------
 
 	const EScenarioPreset ScenarioPreset =
-		EScenarioPreset::Tirants_SlidingBase_BaseAndMass1;
-
-	// Alternative: custom system configuration
-	// ------------------------
-
-	/*
-	using FScenarioSystem = FTriplePendulumWithTirants;
-
-	if (!ScenarioBuilder::InitializeSystem<FScenarioSystem>(
-		PlantFullSys,
-		PlantControlSys,
-		FScenarioSystem::EGeometryPreset::SlidingBase,
-		FScenarioSystem::EActuationPreset::NoActuation,
-		FScenarioSystem::EStatePreset::StrongRight,
-		FScenarioSystem::EStatePreset::VerticalEquilibrium
-	))
-	{
-		UE_LOG(LogPhysicsSandbox, Error, TEXT("Plant initialization failed. Simulation disabled."));
-
-		bIsSimulationRunning = false;
-		SetActorTickEnabled(false);
-
-		return;
-	}
-	*/
-
-
+		EScenarioPreset::Tirants_FixedBase_Mass3Only;
 
 	// Plant initialization
 	// ------------------------
@@ -251,19 +225,66 @@ void AMultiSystemsActor::RunSimFixedSteps(double FrameDeltaTime)
 
 bool AMultiSystemsActor::RunPlant(double Dt)
 {
-	FScopedTimer Timer(RunPlantTiming);
+	FScopedTimer Timer(ActorTimingData.RunPlant);
 
 	if (Dt <= 0.0)
 	{
 		return false;
 	}
 
+	// Control model update
+	// ------------------------
+
+	if (PlantControlSys.GetNumControlChannels() > 0)
+	{
+		UpdateLQRModel();
+	}
+
+	// Current state and control
+	// ------------------------
+
 	const FSysState X_k = PlantFullSys.BodiesToFullStateStruct();
 	const Eigen::VectorXd U_Control = PlantControlSys.ComputeUControl(X_k, PlantFullSys.GetStateIndexMap());
+	// Thread trials
+	// const Eigen::VectorXdU_Control = Eigen::VectorXd::Zero(PlantControlSys.GetNumControlChannels());
+
+	// Asynchronous control design
+	// ------------------------
+
+	if (PlantControlSys.GetNumControlChannels() > 0 && AsyncControlDesigner.IsIdle())
+	{
+		AsyncControlDesigner.LaunchLQRDesign(
+			ControlDesignTimeStep,
+			X_k,
+			U_Control,
+			U_ExtForces
+		);
+	}
+
+	// Plant integration
+	// ------------------------
+
 	const Eigen::VectorXd Tau_FR = PlantControlSys.ComputeTau_FR(U_Control);
-	
+
 	FSysState X_kPlus1;
 	return PlantFullSys.Step(Dt, X_k, Tau_FR, U_ExtForces, X_kPlus1);
+}
+
+void AMultiSystemsActor::UpdateLQRModel()
+{
+	FScopedTimer Timer(ActorTimingData.UpdateLQRModel);
+
+	FLQRDesignResult LqrResult;
+
+	if (!AsyncControlDesigner.TryGetResult(LqrResult))
+	{
+		return;
+	}
+
+	if (LqrResult.bSuccess)
+	{
+		PlantControlSys.SetActiveLQRModel(MoveTemp(LqrResult.Model));
+	}
 }
 
 // -----------------------------------------------------------------------------

@@ -16,6 +16,13 @@
 
 class ASimuCameraController;
 
+
+struct FMultiSystemsActorTimingData
+{
+	FTimingStats RunPlant;
+	FTimingStats UpdateLQRModel;
+};
+
 UCLASS()
 class PHYSICSSANDBOX_API AMultiSystemsActor : public AActor
 {
@@ -37,10 +44,15 @@ public:
 
 private:
 	
+	// Timing
+	// ------------------------
+	FMultiSystemsActorTimingData ActorTimingData;
+
 	// Plant
 	// ------------------------
 	FFullSys PlantFullSys;
 	FControlSys PlantControlSys;
+
 
 	// Control design
 	// ------------------------
@@ -51,9 +63,6 @@ private:
 	TArray<FU_ExtForce> U_ExtForces;
 
 	FMultiSysDisplay Display;
-
-	// Timing
-	FTimingStats RunPlantTiming;
 
 	// =========================
 	// Camera Control Instance
@@ -116,6 +125,8 @@ private:
 
 	void RunSimFixedSteps(double FrameDeltaTime);
 	bool RunPlant(double Dt);
+
+	void UpdateLQRModel();
 
 	void PrintInfo() const;
 };
