@@ -29,13 +29,11 @@ void AMultiSystemsActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-
 	// Scenario selection
 	// ------------------------
 
 	const EScenarioPreset ScenarioPreset =
 		EScenarioPreset::Tirants_SlidingBase_BaseAndMass1;
-
 
 	// Alternative: custom system configuration
 	// ------------------------
@@ -43,7 +41,7 @@ void AMultiSystemsActor::BeginPlay()
 	/*
 	using FScenarioSystem = FTriplePendulumWithTirants;
 
-	if (!InitializeSystem<FScenarioSystem>(
+	if (!ScenarioBuilder::InitializeSystem<FScenarioSystem>(
 		PlantFullSys,
 		PlantControlSys,
 		FScenarioSystem::EGeometryPreset::SlidingBase,
@@ -60,6 +58,8 @@ void AMultiSystemsActor::BeginPlay()
 		return;
 	}
 	*/
+
+
 
 	// Plant initialization
 	// ------------------------
