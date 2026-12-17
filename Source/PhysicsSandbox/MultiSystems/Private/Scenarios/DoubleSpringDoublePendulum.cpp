@@ -14,8 +14,7 @@ void FDoubleSpringDoublePendulum::BuildSystem(
 	EGeometryPreset GeometryPreset,
 	EActuationPreset ActuationPreset,
 	FFullSys& FullSys,
-	FControlSys& ControlSys,
-	TArray<FU_ExtForce>& U_ExtForces
+	FControlSys& ControlSys
 )
 {
 	BuildGeometry(
@@ -27,8 +26,6 @@ void FDoubleSpringDoublePendulum::BuildSystem(
 		ActuationPreset,
 		ControlSys
 	);
-
-	AddExternalForces(U_ExtForces);
 }
 
 
@@ -269,16 +266,4 @@ void FDoubleSpringDoublePendulum::ConfigureActuation(
 		checkNoEntry();
 		break;
 	}
-}
-
-
-// -----------------------------------------------------------------------------
-// External forces
-// -----------------------------------------------------------------------------
-
-void FDoubleSpringDoublePendulum::AddExternalForces(
-	TArray<FU_ExtForce>& U_ExtForces
-)
-{
-	U_ExtForces.Reset();
 }

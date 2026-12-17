@@ -178,7 +178,7 @@ public:
 	{
 		return ControlChannels.Num();
 	}
-
+	 
 	enum class EDARESolver : uint8
 	{
 		FixedPoint,
@@ -195,7 +195,7 @@ public:
 
 
 	// =========================================================================
-	// LQR Initialization
+	// LQR Design
 	// =========================================================================
 
 	bool InitializeLQRController(
@@ -204,6 +204,16 @@ public:
 		const TArray<FU_ExtForce>& U_ExtForces
 	);
 
+	bool DesignLQRController(
+		FFullSys& FullSys,
+		double Dt,
+		const FSysState& XLinearization_Full,
+		const Eigen::VectorXd& ULinearization,
+		const TArray<FU_ExtForce>& U_ExtForces,
+		FLQRDesign& OutLQRModel
+	);
+
+	void SetActiveLQRModel(FLQRDesign&& InLQRModel);
 
 	// =========================================================================
 	// Runtime Control
@@ -266,20 +276,6 @@ private:
 	// =========================================================================
 
 	bool BuildControlAllocationG_FRMatrix(const FFullSys& FullSys);
-
-	// =========================================================================
-	// LQR Design
-	// =========================================================================
-
-	bool DesignLQRController(
-		FFullSys& FullSys,
-		double Dt,
-		const FSysState& XLinearization_Full,
-		const Eigen::VectorXd& ULinearization,
-		const TArray<FU_ExtForce>& U_ExtForces,
-		FLQRDesign& OutLQRModel
-	);
-
 
 	// =========================================================================
 	// FR Linearization

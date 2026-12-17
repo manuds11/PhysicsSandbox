@@ -417,6 +417,15 @@ bool FControlSys::DesignLQRController(
 	return true;
 }
 
+void FControlSys::SetActiveLQRModel(FLQRDesign&& InLQRModel)
+{
+	ActiveLQRModel = MoveTemp(InLQRModel);
+}
+
+// -----------------------------------------------------------------------------
+// LQR Model and Control Law
+// -----------------------------------------------------------------------------
+
 Eigen::VectorXd FControlSys::ComputeUControl(
 	const FSysState& X_Full,
 	const FStateDOFIndexMap& IndexMap

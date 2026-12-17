@@ -14,8 +14,7 @@ void FTriplePendulumWithTirants::BuildSystem(
 	EGeometryPreset GeometryPreset,
 	EActuationPreset ActuationPreset,
 	FFullSys& FullSys,
-	FControlSys& ControlSys,
-	TArray<FU_ExtForce>& U_ExtForces
+	FControlSys& ControlSys
 )
 {
 	BuildGeometry(
@@ -27,8 +26,6 @@ void FTriplePendulumWithTirants::BuildSystem(
 		ActuationPreset,
 		ControlSys
 	);
-
-	AddExternalForces(U_ExtForces);
 }
 
 
@@ -430,21 +427,4 @@ void FTriplePendulumWithTirants::ConfigureActuation(
 		checkNoEntry();
 		break;
 	}
-}
-
-
-// -----------------------------------------------------------------------------
-// External forces
-// -----------------------------------------------------------------------------
-
-void FTriplePendulumWithTirants::AddExternalForces(
-	TArray<FU_ExtForce>& U_ExtForces
-)
-{
-	U_ExtForces.Reset();
-
-	U_ExtForces.Add({
-		BodiesIndex.Mass1,
-		FVector2D::ZeroVector
-		});
 }

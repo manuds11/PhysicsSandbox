@@ -14,10 +14,12 @@
 
 template<typename TSystem>
 bool AMultiSystemsActor::InitializeSystem(
+	FFullSys& FullSys,
+	FControlSys& ControlSys,
 	typename TSystem::EGeometryPreset GeometryPreset,
 	typename TSystem::EActuationPreset ActuationPreset,
 	typename TSystem::EStatePreset InitialStatePreset,
-	typename TSystem::EStatePreset TargetStatePreset		// Ignored if no actuation is configured
+	typename TSystem::EStatePreset TargetStatePreset
 )
 {
 	// System construction
@@ -29,14 +31,14 @@ bool AMultiSystemsActor::InitializeSystem(
 		GeometryPreset,
 		ActuationPreset,
 		FullSys,
-		ControlSys,
-		U_ExtForces
+		ControlSys
 	);
-
 
 	// Physical initialization
 	// ------------------------
+
 	const FSysState X_Initial_Full = TSystem::BuildStatePreset(InitialStatePreset);
+
 	FullSys.SetXState2Bodies(X_Initial_Full);
 	FullSys.Initialize();
 
@@ -49,28 +51,18 @@ bool AMultiSystemsActor::InitializeSystem(
 		return false;
 	}
 
-	// Controller initialization
+	// Control target
 	// ------------------------
 
 	if (ControlSys.GetNumControlChannels() == 0)
 	{
-		UE_LOG(LogPhysicsSandbox, Display, TEXT("No actuation configured. Reference state ignored."));
 		return true;
 	}
 
-	const FSysState X_Target_Full = TSystem::BuildStatePreset(TargetStatePreset);
+	const FSysState XTarget_Full = TSystem::BuildStatePreset(TargetStatePreset);
 	const Eigen::VectorXd UTarget = Eigen::VectorXd::Zero(ControlSys.GetNumControlChannels());
-	ControlSys.SetControlTarget(X_Target_Full, UTarget);
 
-	if (!ControlSys.InitializeLQRController(
-		FullSys,
-		FixedTimeStep,
-		U_ExtForces
-	))
-	{
-		UE_LOG(LogPhysicsSandbox, Error, TEXT("Failed to initialize LQR controller."));
-		return false;
-	}
+	ControlSys.SetControlTarget(XTarget_Full, UTarget);
 
 	return true;
 }
@@ -80,281 +72,194 @@ bool AMultiSystemsActor::InitializeSystem(
 // Scenario initialization
 // =============================================================================
 
-bool AMultiSystemsActor::InitializeScenario(EScenarioPreset Preset)
+bool AMultiSystemsActor::InitializeScenario(
+    FFullSys& FullSys,
+    FControlSys& ControlSys,
+    EScenarioPreset Preset
+)
 {
-	switch (Preset)
-	{
-
-		// Triple pendulum
-		// ------------------------
-
-	case EScenarioPreset::TriplePendulum_Passive:
-	{
-		using FScenarioSystem = FTriplePendulum;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::StandardGeometry,
-			FScenarioSystem::EActuationPreset::NoActuation,
-			FScenarioSystem::EStatePreset::StrongRight,
-			FScenarioSystem::EStatePreset::VerticalEquilibrium
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-	case EScenarioPreset::TriplePendulum_BaseOnly:
-	{
-		using FScenarioSystem = FTriplePendulum;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::StandardGeometry,
-			FScenarioSystem::EActuationPreset::BaseOnly,
-			FScenarioSystem::EStatePreset::ModerateLeft,
-			FScenarioSystem::EStatePreset::VerticalEquilibrium
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-	case EScenarioPreset::TriplePendulum_BaseAndMass2:
-	{
-		using FScenarioSystem = FTriplePendulum;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::StandardGeometry,
-			FScenarioSystem::EActuationPreset::BaseAndMass2,
-			FScenarioSystem::EStatePreset::StrongRight,
-			FScenarioSystem::EStatePreset::VerticalEquilibrium
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-
-	// Triple pendulum with tirants - Fixed base
-	// ------------------------
-
-	case EScenarioPreset::Tirants_FixedBase_Passive:
-	{
-		using FScenarioSystem = FTriplePendulumWithTirants;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::FixedBase,
-			FScenarioSystem::EActuationPreset::NoActuation,
-			FScenarioSystem::EStatePreset::ModerateLeft,
-			FScenarioSystem::EStatePreset::VerticalEquilibrium
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-	case EScenarioPreset::Tirants_FixedBase_Mass1Only:
-	{
-		using FScenarioSystem = FTriplePendulumWithTirants;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::FixedBase,
-			FScenarioSystem::EActuationPreset::Mass1Only,
-			FScenarioSystem::EStatePreset::ModerateLeft,
-			FScenarioSystem::EStatePreset::VerticalEquilibrium
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-	case EScenarioPreset::Tirants_FixedBase_Mass3Only:
-	{
-		using FScenarioSystem = FTriplePendulumWithTirants;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::FixedBase,
-			FScenarioSystem::EActuationPreset::Mass3Only,
-			FScenarioSystem::EStatePreset::ModerateLeft,
-			FScenarioSystem::EStatePreset::VerticalEquilibrium
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-
-	// Triple pendulum with tirants - Sliding base
-	// ------------------------
-
-	case EScenarioPreset::Tirants_SlidingBase_Passive:
-	{
-		using FScenarioSystem = FTriplePendulumWithTirants;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::SlidingBase,
-			FScenarioSystem::EActuationPreset::NoActuation,
-			FScenarioSystem::EStatePreset::StrongRight,
-			FScenarioSystem::EStatePreset::VerticalEquilibrium
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-	case EScenarioPreset::Tirants_SlidingBase_BaseOnly:
-	{
-		using FScenarioSystem = FTriplePendulumWithTirants;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::SlidingBase,
-			FScenarioSystem::EActuationPreset::BaseOnly,
-			FScenarioSystem::EStatePreset::SlightLeft,
-			FScenarioSystem::EStatePreset::VerticalEquilibrium
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-	case EScenarioPreset::Tirants_SlidingBase_BaseAndMass1:
-	{
-		using FScenarioSystem = FTriplePendulumWithTirants;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::SlidingBase,
-			FScenarioSystem::EActuationPreset::BaseAndMass1,
-			FScenarioSystem::EStatePreset::StrongRight,
-			FScenarioSystem::EStatePreset::VerticalEquilibrium
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-
-	// Double spring double pendulum
-	// ------------------------
-
-	case EScenarioPreset::DoubleSpring_Normal:
-	{
-		using FScenarioSystem = FDoubleSpringDoublePendulum;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::StandardGeometry,
-			FScenarioSystem::EActuationPreset::NoActuation,
-			FScenarioSystem::EStatePreset::Normal,
-			FScenarioSystem::EStatePreset::Normal
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-	case EScenarioPreset::DoubleSpring_HighEnergy:
-	{
-		using FScenarioSystem = FDoubleSpringDoublePendulum;
-
-		if (!InitializeSystem<FScenarioSystem>(
-			FScenarioSystem::EGeometryPreset::StandardGeometry,
-			FScenarioSystem::EActuationPreset::NoActuation,
-			FScenarioSystem::EStatePreset::HighEnergyRight,
-			FScenarioSystem::EStatePreset::Normal
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return false;
-		}
-
-		return true;
-	}
-
-
-	// Invalid scenario
-	// ------------------------
-
-	default:
-	{
-		UE_LOG(LogPhysicsSandbox, Error, TEXT("Invalid scenario preset. Simulation disabled."));
-
-		bIsSimulationRunning = false;
-		SetActorTickEnabled(false);
-
-		return false;
-	}
-
-	}
+    switch (Preset)
+    {
+
+        // Triple pendulum
+        // ------------------------
+
+    case EScenarioPreset::TriplePendulum_Passive:
+    {
+        using FScenarioSystem = FTriplePendulum;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::StandardGeometry,
+            FScenarioSystem::EActuationPreset::NoActuation,
+            FScenarioSystem::EStatePreset::StrongRight,
+            FScenarioSystem::EStatePreset::VerticalEquilibrium
+        );
+    }
+
+    case EScenarioPreset::TriplePendulum_BaseOnly:
+    {
+        using FScenarioSystem = FTriplePendulum;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::StandardGeometry,
+            FScenarioSystem::EActuationPreset::BaseOnly,
+            FScenarioSystem::EStatePreset::ModerateLeft,
+            FScenarioSystem::EStatePreset::VerticalEquilibrium
+        );
+    }
+
+    case EScenarioPreset::TriplePendulum_BaseAndMass2:
+    {
+        using FScenarioSystem = FTriplePendulum;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::StandardGeometry,
+            FScenarioSystem::EActuationPreset::BaseAndMass2,
+            FScenarioSystem::EStatePreset::StrongRight,
+            FScenarioSystem::EStatePreset::VerticalEquilibrium
+        );
+    }
+
+
+    // Triple pendulum with tirants - Fixed base
+    // ------------------------
+
+    case EScenarioPreset::Tirants_FixedBase_Passive:
+    {
+        using FScenarioSystem = FTriplePendulumWithTirants;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::FixedBase,
+            FScenarioSystem::EActuationPreset::NoActuation,
+            FScenarioSystem::EStatePreset::ModerateLeft,
+            FScenarioSystem::EStatePreset::VerticalEquilibrium
+        );
+    }
+
+    case EScenarioPreset::Tirants_FixedBase_Mass1Only:
+    {
+        using FScenarioSystem = FTriplePendulumWithTirants;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::FixedBase,
+            FScenarioSystem::EActuationPreset::Mass1Only,
+            FScenarioSystem::EStatePreset::ModerateLeft,
+            FScenarioSystem::EStatePreset::VerticalEquilibrium
+        );
+    }
+
+    case EScenarioPreset::Tirants_FixedBase_Mass3Only:
+    {
+        using FScenarioSystem = FTriplePendulumWithTirants;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::FixedBase,
+            FScenarioSystem::EActuationPreset::Mass3Only,
+            FScenarioSystem::EStatePreset::ModerateLeft,
+            FScenarioSystem::EStatePreset::VerticalEquilibrium
+        );
+    }
+
+
+    // Triple pendulum with tirants - Sliding base
+    // ------------------------
+
+    case EScenarioPreset::Tirants_SlidingBase_Passive:
+    {
+        using FScenarioSystem = FTriplePendulumWithTirants;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::SlidingBase,
+            FScenarioSystem::EActuationPreset::NoActuation,
+            FScenarioSystem::EStatePreset::StrongRight,
+            FScenarioSystem::EStatePreset::VerticalEquilibrium
+        );
+    }
+
+    case EScenarioPreset::Tirants_SlidingBase_BaseOnly:
+    {
+        using FScenarioSystem = FTriplePendulumWithTirants;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::SlidingBase,
+            FScenarioSystem::EActuationPreset::BaseOnly,
+            FScenarioSystem::EStatePreset::SlightLeft,
+            FScenarioSystem::EStatePreset::VerticalEquilibrium
+        );
+    }
+
+    case EScenarioPreset::Tirants_SlidingBase_BaseAndMass1:
+    {
+        using FScenarioSystem = FTriplePendulumWithTirants;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::SlidingBase,
+            FScenarioSystem::EActuationPreset::BaseAndMass1,
+            FScenarioSystem::EStatePreset::StrongRight,
+            FScenarioSystem::EStatePreset::VerticalEquilibrium
+        );
+    }
+
+
+    // Double spring double pendulum
+    // ------------------------
+
+    case EScenarioPreset::DoubleSpring_Normal:
+    {
+        using FScenarioSystem = FDoubleSpringDoublePendulum;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::StandardGeometry,
+            FScenarioSystem::EActuationPreset::NoActuation,
+            FScenarioSystem::EStatePreset::Normal,
+            FScenarioSystem::EStatePreset::Normal
+        );
+    }
+
+    case EScenarioPreset::DoubleSpring_HighEnergy:
+    {
+        using FScenarioSystem = FDoubleSpringDoublePendulum;
+
+        return InitializeSystem<FScenarioSystem>(
+            FullSys,
+            ControlSys,
+            FScenarioSystem::EGeometryPreset::StandardGeometry,
+            FScenarioSystem::EActuationPreset::NoActuation,
+            FScenarioSystem::EStatePreset::HighEnergyRight,
+            FScenarioSystem::EStatePreset::Normal
+        );
+    }
+
+
+    // Invalid scenario
+    // ------------------------
+
+    default:
+    {
+        UE_LOG(LogPhysicsSandbox, Error, TEXT("Invalid scenario preset."));
+
+        return false;
+    }
+
+    }
 }

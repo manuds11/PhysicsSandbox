@@ -8,6 +8,8 @@
 #include "Actors/SimuCameraController.h"
 #include "Display/Display.h"
 
+#include "Tasks/Task.h"
+
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "MultiSystemsActor.generated.h"
@@ -33,11 +35,21 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 private:
-	FFullSys FullSys;
-	FControlSys ControlSys;
-	FMultiSysDisplay Display;
+	// Plant
+	// ------------------------
+	FFullSys PlantFullSys;
+	FControlSys PlantControlSys;
 
+	// Control design
+	// ------------------------
+	FFullSys DesignFullSys;
+	FControlSys DesignControlSys;
+
+	// External forces
+	// ------------------------
 	TArray<FU_ExtForce> U_ExtForces;
+
+	FMultiSysDisplay Display;
 
 	// Timing
 	FTimingStats RunPlantTiming;
@@ -46,14 +58,20 @@ private:
 	// Scenario initialization
 	// =========================
 
-	bool InitializeScenario(EScenarioPreset Preset);
-
 	template<typename TSystem>
 	bool InitializeSystem(
+		FFullSys& FullSys,
+		FControlSys& ControlSys,
 		typename TSystem::EGeometryPreset GeometryPreset,
 		typename TSystem::EActuationPreset ActuationPreset,
 		typename TSystem::EStatePreset InitialStatePreset,
 		typename TSystem::EStatePreset TargetStatePreset
+	);
+
+	bool InitializeScenario(
+		FFullSys& FullSys,
+		FControlSys& ControlSys,
+		EScenarioPreset Preset
 	);
 
 	// =========================
@@ -77,20 +95,22 @@ private:
 	// Tick Simulation variables
 	// =========================
 	UPROPERTY(EditAnywhere, Category = "Simulation|Timing")
-	double FixedTimeStep = 1.0 / 240.0;
+	double PhysicsFixedTimeStep = 1.0 / 240.0;
+	UPROPERTY(EditAnywhere, Category = "Control")
+	double ControlDesignTimeStep = 1.0 / 60.0;
 
 	UPROPERTY(EditAnywhere, Category = "Simulation|Timing")
-	int32 MaxSubSteps = 8;
+	int32 MaxSubSteps = 128;
 
 	UPROPERTY(EditAnywhere, Category = "Simulation|Timing")
 	double MaxFrameDeltaTime = 0.1;
 	
-	double SimulationTimeDebt = 0.0;
-	double SimulationDelay = 0.0;
-
 	double SimuWallClockTime = 0.0;
 	double SimuPhysicalTime = 0.0;
 	double AverageDeltaTime = 0.0;
+
+	double SimuTimeDebt = 0.0;
+	double SimulationDelay = 0.0;
 
 	int64 FrameCount = 0;
 	int32 LastSubStepCount = 0;

@@ -53,8 +53,7 @@ public:
 		EGeometryPreset GeometryPreset,
 		EActuationPreset ActuationPreset,
 		FFullSys& FullSys,
-		FControlSys& ControlSys,
-		TArray<FU_ExtForce>& U_ExtForces
+		FControlSys& ControlSys
 	);
 
 	static FSysState BuildStatePreset(
@@ -73,9 +72,5 @@ private:
 	void ConfigureActuation(
 		EActuationPreset Preset,
 		FControlSys& ControlSys
-	);
-
-	void AddExternalForces(
-		TArray<FU_ExtForce>& U_ExtForces
 	);
 };

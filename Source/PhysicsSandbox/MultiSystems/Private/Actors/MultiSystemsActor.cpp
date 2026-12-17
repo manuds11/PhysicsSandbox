@@ -30,20 +30,29 @@ void AMultiSystemsActor::BeginPlay()
 	Super::BeginPlay();
 
 
-	// Scenario
+	// Scenario selection
+	// ------------------------
+
+	const EScenarioPreset ScenarioPreset =
+		EScenarioPreset::Tirants_SlidingBase_BaseAndMass1;
+
+
+	// Alternative: custom system configuration
 	// ------------------------
 
 	/*
 	using FScenarioSystem = FTriplePendulumWithTirants;
 
 	if (!InitializeSystem<FScenarioSystem>(
+		PlantFullSys,
+		PlantControlSys,
 		FScenarioSystem::EGeometryPreset::SlidingBase,
 		FScenarioSystem::EActuationPreset::NoActuation,
 		FScenarioSystem::EStatePreset::StrongRight,
-		FScenarioSystem::EStatePreset::VerticalEquilibrium		// Ignored if no actuation is configured
+		FScenarioSystem::EStatePreset::VerticalEquilibrium
 	))
 	{
-		UE_LOG(LogPhysicsSandbox, Error, TEXT("Scenario initialization failed. Simulation disabled."));
+		UE_LOG(LogPhysicsSandbox, Error, TEXT("Plant initialization failed. Simulation disabled."));
 
 		bIsSimulationRunning = false;
 		SetActorTickEnabled(false);
@@ -52,10 +61,58 @@ void AMultiSystemsActor::BeginPlay()
 	}
 	*/
 
-	if (!InitializeScenario(EScenarioPreset::Tirants_SlidingBase_BaseAndMass1))
+	// Plant initialization
+	// ------------------------
+
+	if (!InitializeScenario(
+		PlantFullSys,
+		PlantControlSys,
+		ScenarioPreset
+	))
 	{
+		UE_LOG(LogPhysicsSandbox, Error, TEXT("Plant initialization failed. Simulation disabled."));
+
+		bIsSimulationRunning = false;
+		SetActorTickEnabled(false);
+
 		return;
 	}
+
+
+	// Control initialization
+	// ------------------------
+
+	if (PlantControlSys.GetNumControlChannels() > 0)
+	{
+		if (!InitializeScenario(
+			DesignFullSys,
+			DesignControlSys,
+			ScenarioPreset
+		))
+		{
+			UE_LOG(LogPhysicsSandbox, Error, TEXT("Design system initialization failed. Simulation disabled."));
+
+			bIsSimulationRunning = false;
+			SetActorTickEnabled(false);
+
+			return;
+		}
+
+		if (!PlantControlSys.InitializeLQRController(
+			PlantFullSys,
+			ControlDesignTimeStep,
+			U_ExtForces
+		))
+		{
+			UE_LOG(LogPhysicsSandbox, Error, TEXT("Initial LQR design failed. Simulation disabled."));
+
+			bIsSimulationRunning = false;
+			SetActorTickEnabled(false);
+
+			return;
+		}
+	}
+
 
 	// Input
 	// ------------------------
@@ -81,8 +138,8 @@ void AMultiSystemsActor::BeginPlay()
 
 	Display.Initialize(
 		GetWorld(),
-		&FullSys,
-		&ControlSys,
+		&PlantFullSys,
+		&PlantControlSys,
 		VisualizationOffset,
 		bDrawControlForces,
 		ControlForceArrowScale,
@@ -136,7 +193,7 @@ void AMultiSystemsActor::Tick(float DeltaTime)
 
 void AMultiSystemsActor::RunSimFixedSteps(double FrameDeltaTime)
 {
-	if (FixedTimeStep <= 0.0 || FrameDeltaTime <= 0.0)
+	if (PhysicsFixedTimeStep <= 0.0 || FrameDeltaTime <= 0.0)
 	{
 		return;
 	}
@@ -151,24 +208,24 @@ void AMultiSystemsActor::RunSimFixedSteps(double FrameDeltaTime)
 	const double ClampedFrameDeltaTime =
 		FMath::Min(FrameDeltaTime, MaxFrameDeltaTime);
 
-	SimulationTimeDebt += ClampedFrameDeltaTime;
+	SimuTimeDebt += ClampedFrameDeltaTime;
 
 	int32 SubStepCount = 0;
 
 	while (
-		SimulationTimeDebt >= FixedTimeStep
+		SimuTimeDebt >= PhysicsFixedTimeStep
 		&& SubStepCount < MaxSubSteps)
 	{
 
-		if (!RunPlant(FixedTimeStep))
+		if (!RunPlant(PhysicsFixedTimeStep))
 		{
 			bIsSimulationRunning = false;
 			break;
 		}
 
 		++FixedStepCount;
-		SimuPhysicalTime += FixedTimeStep;
-		SimulationTimeDebt -= FixedTimeStep;
+		SimuPhysicalTime += PhysicsFixedTimeStep;
+		SimuTimeDebt -= PhysicsFixedTimeStep;
 		++SubStepCount;
 
 		/*if (benablecsvlogging)
@@ -181,7 +238,7 @@ void AMultiSystemsActor::RunSimFixedSteps(double FrameDeltaTime)
 
 	if (SubStepCount >= MaxSubSteps)
 	{
-		SimulationTimeDebt = FMath::Min(SimulationTimeDebt, FixedTimeStep);
+		SimuTimeDebt = FMath::Min(SimuTimeDebt, PhysicsFixedTimeStep);
 	}
 
 	SimulationDelay = SimuWallClockTime - SimuPhysicalTime;
@@ -196,12 +253,12 @@ bool AMultiSystemsActor::RunPlant(double Dt)
 		return false;
 	}
 
-	const FSysState X_k = FullSys.BodiesToFullStateStruct();
-	const Eigen::VectorXd U_Control = ControlSys.ComputeUControl(X_k, FullSys.GetStateIndexMap());
-	const Eigen::VectorXd Tau_FR = ControlSys.ComputeTau_FR(U_Control);
+	const FSysState X_k = PlantFullSys.BodiesToFullStateStruct();
+	const Eigen::VectorXd U_Control = PlantControlSys.ComputeUControl(X_k, PlantFullSys.GetStateIndexMap());
+	const Eigen::VectorXd Tau_FR = PlantControlSys.ComputeTau_FR(U_Control);
 	
 	FSysState X_kPlus1;
-	return FullSys.Step(Dt, X_k, Tau_FR, U_ExtForces, X_kPlus1);
+	return PlantFullSys.Step(Dt, X_k, Tau_FR, U_ExtForces, X_kPlus1);
 }
 
 // -----------------------------------------------------------------------------
@@ -261,7 +318,7 @@ void AMultiSystemsActor::PrintInfo() const
 		SimulationDelay,
 		RealTimeFactor,
 		FixedStepCount,
-		FixedTimeStep,
+		PhysicsFixedTimeStep,
 		AverageDeltaTime,
 		LastSubStepCount
 	);
@@ -272,10 +329,10 @@ void AMultiSystemsActor::PrintInfo() const
 
 	/*
 	const TArray<FPendulumRod*>& RodSystemArray =
-		FullSys.GetRodSystemArray();
+		PlantFullSys.GetRodSystemArray();
 
 	const TArray<double>& RodSystemLambda =
-		FullSys.GetRodSystemLambdaVector();
+		PlantFullSys.GetRodSystemLambdaVector();
 
 	check(
 		RodSystemArray.Num()
@@ -315,13 +372,13 @@ void AMultiSystemsActor::PrintInfo() const
 	// =========================================================================
 
 	const FSystemEnergyBalance& Balance =
-		FullSys.GetEnergyBalance();
+		PlantFullSys.GetEnergyBalance();
 
 	const FSystemEnergyState& CurrentEnergyState =
 		Balance.Current;
 
 	const FConstraintCorrectionEnergyDiagnostics& CorrectionBalance =
-		FullSys.GetCorrectionEnergyDiagnostics();
+		PlantFullSys.GetCorrectionEnergyDiagnostics();
 
 	const double EnergyResidual =
 		Balance.EnergyResidualSinceStart();
@@ -370,7 +427,7 @@ void AMultiSystemsActor::PrintInfo() const
 
 	/*
 	const FDeltaEnergy& IntegrationBalance =
-		FullSys.GetIntegrationEnergy();
+		PlantFullSys.GetIntegrationEnergy();
 
 	DebugText += FString::Printf(
 		TEXT(
