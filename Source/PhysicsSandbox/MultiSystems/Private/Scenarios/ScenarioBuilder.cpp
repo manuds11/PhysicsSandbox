@@ -1,4 +1,4 @@
-#include "Actors/ActorScenarioMgmt.h"
+#include "Scenarios/ScenarioBuilder.h"
 #include "Actors/MultiSystemsActor.h"
 
 #include "Scenarios/TriplePendulum.h"
@@ -11,68 +11,69 @@
 // =============================================================================
 // System initialization
 // =============================================================================
-
-template<typename TSystem>
-bool AMultiSystemsActor::InitializeSystem(
-	FFullSys& FullSys,
-	FControlSys& ControlSys,
-	typename TSystem::EGeometryPreset GeometryPreset,
-	typename TSystem::EActuationPreset ActuationPreset,
-	typename TSystem::EStatePreset InitialStatePreset,
-	typename TSystem::EStatePreset TargetStatePreset
-)
+namespace
 {
-	// System construction
-	// ------------------------
+    template<typename TSystem>
+    bool InitializeSystem(
+        FFullSys& FullSys,
+        FControlSys& ControlSys,
+        typename TSystem::EGeometryPreset GeometryPreset,
+        typename TSystem::EActuationPreset ActuationPreset,
+        typename TSystem::EStatePreset InitialStatePreset,
+        typename TSystem::EStatePreset TargetStatePreset
+    )
+    {
+        // System construction
+        // ------------------------
 
-	TSystem System;
+        TSystem System;
 
-	System.BuildSystem(
-		GeometryPreset,
-		ActuationPreset,
-		FullSys,
-		ControlSys
-	);
+        System.BuildSystem(
+            GeometryPreset,
+            ActuationPreset,
+            FullSys,
+            ControlSys
+        );
 
-	// Physical initialization
-	// ------------------------
+        // Physical initialization
+        // ------------------------
 
-	const FSysState X_Initial_Full = TSystem::BuildStatePreset(InitialStatePreset);
+        const FSysState X_Initial_Full = TSystem::BuildStatePreset(InitialStatePreset);
 
-	FullSys.SetXState2Bodies(X_Initial_Full);
-	FullSys.Initialize();
+        FullSys.SetXState2Bodies(X_Initial_Full);
+        FullSys.Initialize();
 
-	// Control allocation
-	// ------------------------
+        // Control allocation
+        // ------------------------
 
-	if (!ControlSys.InitializeControlAllocation(FullSys))
-	{
-		UE_LOG(LogPhysicsSandbox, Error, TEXT("Failed to initialize control allocation."));
-		return false;
-	}
+        if (!ControlSys.InitializeControlAllocation(FullSys))
+        {
+            UE_LOG(LogPhysicsSandbox, Error, TEXT("Failed to initialize control allocation."));
+            return false;
+        }
 
-	// Control target
-	// ------------------------
+        // Control target
+        // ------------------------
 
-	if (ControlSys.GetNumControlChannels() == 0)
-	{
-		return true;
-	}
+        if (ControlSys.GetNumControlChannels() == 0)
+        {
+            return true;
+        }
 
-	const FSysState XTarget_Full = TSystem::BuildStatePreset(TargetStatePreset);
-	const Eigen::VectorXd UTarget = Eigen::VectorXd::Zero(ControlSys.GetNumControlChannels());
+        const FSysState XTarget_Full = TSystem::BuildStatePreset(TargetStatePreset);
+        const Eigen::VectorXd UTarget = Eigen::VectorXd::Zero(ControlSys.GetNumControlChannels());
 
-	ControlSys.SetControlTarget(XTarget_Full, UTarget);
+        ControlSys.SetControlTarget(XTarget_Full, UTarget);
 
-	return true;
+        return true;
+    }
 }
-
 
 // =============================================================================
 // Scenario initialization
 // =============================================================================
 
-bool AMultiSystemsActor::InitializeScenario(
+bool ScenarioBuilder::InitializeScenario(
     FFullSys& FullSys,
     FControlSys& ControlSys,
     EScenarioPreset Preset

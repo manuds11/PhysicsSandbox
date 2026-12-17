@@ -2,7 +2,7 @@
 
 #include "Actors/MultiSystemsActor.h"
 
-#include "Actors/ActorScenarioMgmt.h"
+#include "Scenarios/ScenarioBuilder.h"
 
 #include "Elements/PendulumRod.h"
 #include "Elements/SpringDamper.h"
@@ -64,7 +64,7 @@ void AMultiSystemsActor::BeginPlay()
 	// Plant initialization
 	// ------------------------
 
-	if (!InitializeScenario(
+	if (!ScenarioBuilder::InitializeScenario(
 		PlantFullSys,
 		PlantControlSys,
 		ScenarioPreset
@@ -84,20 +84,6 @@ void AMultiSystemsActor::BeginPlay()
 
 	if (PlantControlSys.GetNumControlChannels() > 0)
 	{
-		if (!InitializeScenario(
-			DesignFullSys,
-			DesignControlSys,
-			ScenarioPreset
-		))
-		{
-			UE_LOG(LogPhysicsSandbox, Error, TEXT("Design system initialization failed. Simulation disabled."));
-
-			bIsSimulationRunning = false;
-			SetActorTickEnabled(false);
-
-			return;
-		}
-
 		if (!PlantControlSys.InitializeLQRController(
 			PlantFullSys,
 			ControlDesignTimeStep,
@@ -105,6 +91,20 @@ void AMultiSystemsActor::BeginPlay()
 		))
 		{
 			UE_LOG(LogPhysicsSandbox, Error, TEXT("Initial LQR design failed. Simulation disabled."));
+
+			bIsSimulationRunning = false;
+			SetActorTickEnabled(false);
+
+			return;
+		}
+
+		if (!ScenarioBuilder::InitializeScenario(
+			DesignFullSys,
+			DesignControlSys,
+			ScenarioPreset
+		))
+		{
+			UE_LOG(LogPhysicsSandbox, Error, TEXT("Design system initialization failed. Simulation disabled."));
 
 			bIsSimulationRunning = false;
 			SetActorTickEnabled(false);

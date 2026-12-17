@@ -8,14 +8,11 @@
 #include "Actors/SimuCameraController.h"
 #include "Display/Display.h"
 
-#include "Tasks/Task.h"
-
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "MultiSystemsActor.generated.h"
 
 class ASimuCameraController;
-enum class EScenarioPreset : uint8;
 
 UCLASS()
 class PHYSICSSANDBOX_API AMultiSystemsActor : public AActor
@@ -53,26 +50,6 @@ private:
 
 	// Timing
 	FTimingStats RunPlantTiming;
-
-	// =========================
-	// Scenario initialization
-	// =========================
-
-	template<typename TSystem>
-	bool InitializeSystem(
-		FFullSys& FullSys,
-		FControlSys& ControlSys,
-		typename TSystem::EGeometryPreset GeometryPreset,
-		typename TSystem::EActuationPreset ActuationPreset,
-		typename TSystem::EStatePreset InitialStatePreset,
-		typename TSystem::EStatePreset TargetStatePreset
-	);
-
-	bool InitializeScenario(
-		FFullSys& FullSys,
-		FControlSys& ControlSys,
-		EScenarioPreset Preset
-	);
 
 	// =========================
 	// Camera Control Instance
