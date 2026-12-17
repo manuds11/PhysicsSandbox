@@ -58,3 +58,18 @@ bool FAsyncControlDesigner::TryGetResult(FLQRDesignResult& OutLqrResult)
 
     return true;
 }
+
+bool FAsyncControlDesigner::IsIdle() const
+{
+    return !LQRDesignTask.IsValid();
+}
+
+void FAsyncControlDesigner::Shutdown()
+{
+    if (LQRDesignTask.IsValid())
+    {
+        LQRDesignTask.Wait();
+
+        LQRDesignTask = {};
+    }
+}

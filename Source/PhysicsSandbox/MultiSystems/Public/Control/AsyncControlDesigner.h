@@ -32,6 +32,10 @@ public:
 
     bool TryGetResult(FLQRDesignResult& OutLqrResult);
 
+    bool IsIdle() const;
+
+    void Shutdown();
+
 private:
     FAsyncControlDesignerTimingData AsyncControlDesignerTimingData;
 

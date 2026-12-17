@@ -143,6 +143,15 @@ void AMultiSystemsActor::BeginPlay()
 	);
 }
 
+void AMultiSystemsActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	bIsSimulationRunning = false;
+
+	AsyncControlDesigner.Shutdown();
+
+	Super::EndPlay(EndPlayReason);
+}
+
 void AMultiSystemsActor::StartStopSimulation()
 {
 	bIsSimulationRunning = !bIsSimulationRunning;
