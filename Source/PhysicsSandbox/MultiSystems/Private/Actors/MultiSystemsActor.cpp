@@ -98,11 +98,7 @@ void AMultiSystemsActor::BeginPlay()
 			return;
 		}
 
-		if (!ScenarioBuilder::InitializeScenario(
-			DesignFullSys,
-			DesignControlSys,
-			ScenarioPreset
-		))
+		if (!AsyncControlDesigner.Initialize(ScenarioPreset))
 		{
 			UE_LOG(LogPhysicsSandbox, Error, TEXT("Design system initialization failed. Simulation disabled."));
 

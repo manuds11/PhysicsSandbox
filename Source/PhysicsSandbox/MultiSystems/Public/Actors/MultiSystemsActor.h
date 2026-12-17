@@ -5,8 +5,10 @@
 #include "Simulation/FullSys.h"
 #include "Simulation/Timer.h"
 #include "Control/ControlSys.h"
-#include "Actors/SimuCameraController.h"
+#include "Control/AsyncControlDesigner.h"
 #include "Display/Display.h"
+#include "Actors/SimuCameraController.h"
+
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
@@ -23,15 +25,19 @@ public:
 	// Sets default values for this actor's properties
 	AMultiSystemsActor();
 
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
 
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+
 private:
+	
 	// Plant
 	// ------------------------
 	FFullSys PlantFullSys;
@@ -39,8 +45,7 @@ private:
 
 	// Control design
 	// ------------------------
-	FFullSys DesignFullSys;
-	FControlSys DesignControlSys;
+	FAsyncControlDesigner AsyncControlDesigner;
 
 	// External forces
 	// ------------------------
