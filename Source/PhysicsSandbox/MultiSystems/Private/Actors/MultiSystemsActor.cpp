@@ -29,12 +29,6 @@ void AMultiSystemsActor::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Scenario selection
-	// ------------------------
-
-	const EScenarioPreset ScenarioPreset =
-		EScenarioPreset::Tirants_FixedBase_Mass3Only;
-
 	// Plant initialization
 	// ------------------------
 
@@ -245,8 +239,6 @@ bool AMultiSystemsActor::RunPlant(double Dt)
 
 	const FSysState X_k = PlantFullSys.BodiesToFullStateStruct();
 	const Eigen::VectorXd U_Control = PlantControlSys.ComputeUControl(X_k, PlantFullSys.GetStateIndexMap());
-	// Thread trials
-	// const Eigen::VectorXdU_Control = Eigen::VectorXd::Zero(PlantControlSys.GetNumControlChannels());
 
 	// Asynchronous control design
 	// ------------------------
@@ -255,8 +247,8 @@ bool AMultiSystemsActor::RunPlant(double Dt)
 	{
 		AsyncControlDesigner.LaunchLQRDesign(
 			ControlDesignTimeStep,
-			X_k,
-			U_Control,
+			PlantControlSys.GetXTarget_Full(),
+			PlantControlSys.GetUTarget(),
 			U_ExtForces
 		);
 	}
@@ -284,6 +276,8 @@ void AMultiSystemsActor::UpdateLQRModel()
 	if (LqrResult.bSuccess)
 	{
 		PlantControlSys.SetActiveLQRModel(MoveTemp(LqrResult.Model));
+
+		AsyncControlDesigner.RecordPublicationTiming(LqrResult);
 	}
 }
 

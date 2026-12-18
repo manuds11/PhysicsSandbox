@@ -11,12 +11,21 @@ struct FAsyncControlDesignerTimingData
 {
     FTimingStats LaunchLQRDesign;
     FTimingStats TryGetResult;
+
+    FTimingStats SchedulingLatency;
+    FTimingStats TaskExecution;
+    FTimingStats PublicationLatency;
+    FTimingStats EndToEndLatency;
 };
 
 struct FLQRDesignResult
 {
     bool bSuccess = false;
     FLQRDesign Model;
+
+    double LaunchTime = 0.0;
+    double StartTime = 0.0;
+    double FinishTime = 0.0;
 };
 
 
@@ -40,6 +49,11 @@ public:
     bool IsIdle() const;
 
     void Shutdown();
+
+    // Timing
+    // ------------------------
+
+    void RecordPublicationTiming(const FLQRDesignResult& LqrResult);
 
 private:
     FAsyncControlDesignerTimingData AsyncControlDesignerTimingData;

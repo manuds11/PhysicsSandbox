@@ -174,11 +174,10 @@ public:
 
 	bool InitializeControlAllocation(const FFullSys& FullSys);
 
-	int32 GetNumControlChannels() const
-	{
-		return ControlChannels.Num();
-	}
-	 
+	int32 GetNumControlChannels() const	{ return ControlChannels.Num(); }
+	const FSysState& GetXTarget_Full() const { return X_Target_Full; }
+	const Eigen::VectorXd& GetUTarget() const { return UTarget; }
+
 	enum class EDARESolver : uint8
 	{
 		FixedPoint,

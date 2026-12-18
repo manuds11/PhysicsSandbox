@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "ScenarioBuilder.generated.h"
 
 class FFullSys;
 class FControlSys;
@@ -10,6 +11,7 @@ class FControlSys;
 // Scenario presets
 // -----------------------------------------------------------------------------
 
+UENUM(BlueprintType)
 enum class EScenarioPreset : uint8
 {
     // Triple pendulum

@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "Scenarios/ScenarioBuilder.h"
 #include "Simulation/FullSys.h"
 #include "Simulation/Timer.h"
 #include "Control/ControlSys.h"
@@ -44,29 +45,26 @@ public:
 
 private:
 	
-	// Timing
-	// ------------------------
 	FMultiSystemsActorTimingData ActorTimingData;
 
-	// Plant
-	// ------------------------
 	FFullSys PlantFullSys;
 	FControlSys PlantControlSys;
 
-
-	// Control design
-	// ------------------------
 	FAsyncControlDesigner AsyncControlDesigner;
-
-	// External forces
-	// ------------------------
 	TArray<FU_ExtForce> U_ExtForces;
 
 	FMultiSysDisplay Display;
 
 	// =========================
-	// Camera Control Instance
+	// UE variables
 	// =========================
+	
+	
+	UPROPERTY(EditAnywhere, Category = "Simulation")
+	EScenarioPreset ScenarioPreset = EScenarioPreset::Tirants_SlidingBase_BaseAndMass1;
+
+	// Camera Control Instance
+	// ------------------------
 	UPROPERTY(
 		EditInstanceOnly,
 		Category = "Camera"
@@ -74,16 +72,14 @@ private:
 	ASimuCameraController* SimuCameraController =
 		nullptr;
 
-	// =========================
 	// Simulation options
-	// =========================
+	// ------------------------
 
 	UPROPERTY(EditAnywhere, Category = "Simulation")
 	bool bIsSimulationRunning = false;
 	
-	// =========================
-	// Tick Simulation variables
-	// =========================
+	// Tick Simulation options
+	// ------------------------
 	UPROPERTY(EditAnywhere, Category = "Simulation|Timing")
 	double PhysicsFixedTimeStep = 1.0 / 240.0;
 	UPROPERTY(EditAnywhere, Category = "Control")
@@ -106,9 +102,8 @@ private:
 	int32 LastSubStepCount = 0;
 	uint64 FixedStepCount = 0;
 
-	// =========================
-	// Display
-	// =========================
+	// Display options
+	// ------------------------
 	UPROPERTY(EditAnywhere, Category = "Visualization")
 	FVector VisualizationOffset = FVector(-100.0, 0.0, 250.0); // in cm
 
