@@ -184,7 +184,7 @@ public:
 		Schur
 	};
 	// Selección del Solucionador DARE
-	EDARESolver DARESolverSelection = EDARESolver::Schur;
+	EDARESolver DARESolverSelection = EDARESolver::FixedPoint;
 
 	// =========================================================================
 	// Reference
